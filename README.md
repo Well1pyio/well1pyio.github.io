@@ -9,7 +9,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 - `about-quraanly.html`, `tafsir.html`, `memorization-program.html`, `courses.html`, `blog.html`, `donations.html`, `contact-us.html` - content pages
 - `styles.css` - light theme styling and cards
 - `app.js` - surah loading and paginated reading logic
-- `data/` - local surah JSON files
+- `config/quran-download.config.json` - API references and metadata
 
 ## Features
 
@@ -29,7 +29,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 
 ## Run
 
-Because this project loads data files using `fetch`, run it with a local server:
+Because this project uses browser `fetch` calls and external APIs, run it with a local server:
 
 ```powershell
 python -m http.server 8080

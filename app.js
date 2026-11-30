@@ -1,4 +1,3 @@
-const surahFiles = ["data/surah-002.json"];
 const pageSize = 10;
 const bookmarkStorageKey = "quraanly.reader.bookmarks.v1";
 const quranApiBase = "https://api.quran.com/api/v4";
@@ -41,6 +40,7 @@ let touchStartY = 0;
 let bookmarks = [];
 let translationResources = [];
 let tafsirResources = [];
+const arabicChapterCache = new Map();
 const translationCache = new Map();
 const tafsirCache = new Map();
 
@@ -105,15 +105,15 @@ function populateSurahSelect() {
   surahSelect.innerHTML = "";
   surahs.forEach((entry) => {
     const option = document.createElement("option");
-    option.value = String(entry.chapter.id);
-    option.textContent = `${entry.chapter.id}. ${entry.chapter.nameSimple} (${entry.chapter.nameArabic})`;
+    option.value = String(entry.id);
+    option.textContent = `${entry.id}. ${entry.nameSimple} (${entry.nameArabic})`;
     surahSelect.append(option);
   });
 }
 
 function populateChapterPages() {
   chapterPageSelect.innerHTML = "";
-  if (!currentSurah) {
+  if (!currentSurah || !currentSurah.verses.length) {
     return;
   }
 
@@ -143,7 +143,7 @@ function createVerseCard(verse) {
   const card = document.createElement("article");
   card.className = "verse";
   card.innerHTML = `
-    <p class="verse-number">${currentSurah.chapter.id}:${verse.ayah}</p>
+    <p class="verse-number">${currentSurah.id}:${verse.ayah}</p>
     <p class="arabic">${verse.arabic}</p>
   `;
   return card;
@@ -174,7 +174,7 @@ function renderHomeSummary(totalAyat) {
     homeSummary.textContent = "No surah loaded.";
     return;
   }
-  homeSummary.textContent = `${currentSurah.chapter.id}. ${currentSurah.chapter.nameSimple} (${currentSurah.chapter.nameArabic}) • Total Ayat: ${totalAyat}`;
+  homeSummary.textContent = `${currentSurah.id}. ${currentSurah.nameSimple} (${currentSurah.nameArabic}) • Total Ayat: ${totalAyat}`;
 }
 
 function loadBookmarks() {
@@ -212,11 +212,11 @@ function renderBookmarks() {
     openBtn.type = "button";
     openBtn.className = "bookmark-link";
     openBtn.textContent = "Open";
-    openBtn.addEventListener("click", () => {
+    openBtn.addEventListener("click", async () => {
       surahSelect.value = String(bookmark.surahId);
-      onSurahChange();
+      await onSurahChange();
       chapterPageSelect.value = String(bookmark.page);
-      onChapterPageChange();
+      await onChapterPageChange();
       showFeature("read");
     });
 
@@ -226,14 +226,14 @@ function renderBookmarks() {
 }
 
 function addCurrentPageBookmark() {
-  if (!currentSurah) {
+  if (!currentSurah || !currentSurah.verses.length) {
     return;
   }
   const totalAyat = currentSurah.verses.length;
   const { start, end } = getCurrentRange(totalAyat, currentPage);
   const bookmark = {
-    surahId: currentSurah.chapter.id,
-    surahName: currentSurah.chapter.nameSimple,
+    surahId: currentSurah.id,
+    surahName: currentSurah.nameSimple,
     page: currentPage,
     startAyah: start + 1,
     endAyah: end,
@@ -248,6 +248,26 @@ function addCurrentPageBookmark() {
     saveBookmarks();
     renderBookmarks();
   }
+}
+
+async function getArabicChapterVerses(chapterNumber) {
+  const cacheKey = String(chapterNumber);
+  if (arabicChapterCache.has(cacheKey)) {
+    return arabicChapterCache.get(cacheKey);
+  }
+
+  const payload = await getJson(
+    `${quranApiBase}/quran/verses/uthmani?chapter_number=${chapterNumber}`
+  );
+  const verses = (payload.verses || []).map((item) => {
+    const ayah = Number(String(item.verse_key || "").split(":")[1] || 0);
+    return {
+      ayah,
+      arabic: item.text_uthmani || ""
+    };
+  });
+  arabicChapterCache.set(cacheKey, verses);
+  return verses;
 }
 
 async function getTranslationsForChapter(resourceId, chapterNumber) {
@@ -280,7 +300,7 @@ async function getTafsirForVerse(resourceId, verseKey) {
 }
 
 async function enrichVerseCards(visibleAyat, cards) {
-  const chapterNumber = currentSurah.chapter.id;
+  const chapterNumber = currentSurah.id;
   const selectedTranslationIds = getSelectedIds(translationSelect);
   const selectedTafsirIds = getSelectedIds(tafsirSelect);
 
@@ -327,7 +347,7 @@ async function enrichVerseCards(visibleAyat, cards) {
 }
 
 async function renderCurrentPage() {
-  if (!currentSurah) {
+  if (!currentSurah || !currentSurah.verses.length) {
     versesEl.innerHTML = "<p>No surah loaded.</p>";
     pageInfoEl.textContent = "";
     homeSummary.textContent = "No surah loaded.";
@@ -364,21 +384,20 @@ async function renderCurrentPage() {
   await enrichVerseCards(visibleAyat, cards);
 }
 
-function onSurahChange() {
+async function onSurahChange() {
   const surahId = Number(surahSelect.value);
-  currentSurah = surahs.find((entry) => entry.chapter.id === surahId) || null;
+  currentSurah = surahs.find((entry) => entry.id === surahId) || null;
+  if (currentSurah) {
+    currentSurah.verses = await getArabicChapterVerses(currentSurah.id);
+  }
   currentPage = 1;
   populateChapterPages();
-  renderCurrentPage().catch((error) => {
-    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
-  });
+  await renderCurrentPage();
 }
 
-function onChapterPageChange() {
+async function onChapterPageChange() {
   currentPage = Number(chapterPageSelect.value) || 1;
-  renderCurrentPage().catch((error) => {
-    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
-  });
+  await renderCurrentPage();
 }
 
 function goToPreviousPage() {
@@ -427,7 +446,7 @@ function openListenPage() {
   if (!currentSurah) {
     return;
   }
-  window.open(`https://quran.com/${currentSurah.chapter.id}`, "_blank", "noopener");
+  window.open(`https://quran.com/${currentSurah.id}`, "_blank", "noopener");
 }
 
 async function loadResources() {
@@ -446,22 +465,18 @@ async function loadResources() {
   populateResourceOptions(tafsirSelect, tafsirResources, defaultTafsirIds);
 }
 
-async function init() {
-  const loaded = await Promise.all(
-    surahFiles.map(async (path) => {
-      const payload = await getJson(path);
-      return {
-        chapter: {
-          id: Number(payload.chapter.id),
-          nameSimple: payload.chapter.nameSimple,
-          nameArabic: payload.chapter.nameArabic
-        },
-        verses: Array.isArray(payload.verses) ? payload.verses : []
-      };
-    })
-  );
+async function loadSurahList() {
+  const payload = await getJson(`${quranApiBase}/chapters`);
+  return (payload.chapters || []).map((chapter) => ({
+    id: chapter.id,
+    nameSimple: chapter.name_simple,
+    nameArabic: chapter.name_arabic,
+    verses: []
+  }));
+}
 
-  surahs = loaded.filter((entry) => entry.chapter.id && entry.verses.length);
+async function init() {
+  surahs = await loadSurahList();
   if (!surahs.length) {
     throw new Error("No surah data available.");
   }
@@ -470,6 +485,7 @@ async function init() {
   loadBookmarks();
   populateSurahSelect();
   currentSurah = surahs[0];
+  currentSurah.verses = await getArabicChapterVerses(currentSurah.id);
   currentPage = 1;
   populateChapterPages();
   await renderCurrentPage();
@@ -487,12 +503,36 @@ featureSearch.addEventListener("input", (event) => {
 });
 
 openReadBtn.addEventListener("click", () => showFeature("read"));
-surahSelect.addEventListener("change", onSurahChange);
-chapterPageSelect.addEventListener("change", onChapterPageChange);
-translationSelect.addEventListener("change", onChapterPageChange);
-tafsirSelect.addEventListener("change", onChapterPageChange);
-toggleTranslation.addEventListener("change", onChapterPageChange);
-toggleTafsir.addEventListener("change", onChapterPageChange);
+surahSelect.addEventListener("change", () => {
+  onSurahChange().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
+});
+chapterPageSelect.addEventListener("change", () => {
+  onChapterPageChange().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
+});
+translationSelect.addEventListener("change", () => {
+  onChapterPageChange().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
+});
+tafsirSelect.addEventListener("change", () => {
+  onChapterPageChange().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
+});
+toggleTranslation.addEventListener("change", () => {
+  onChapterPageChange().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
+});
+toggleTafsir.addEventListener("change", () => {
+  onChapterPageChange().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
+});
 prevPageBtn.addEventListener("click", goToPreviousPage);
 nextPageBtn.addEventListener("click", goToNextPage);
 bookmarkPageBtn.addEventListener("click", addCurrentPageBookmark);

@@ -1,17 +1,12 @@
 {
   "project": {
     "name": "Quraanly",
-    "description": "Local configuration for Quran Reader using local JSON files.",
+    "description": "Quran Reader configuration using public Quran APIs.",
     "defaultTranslationId": 20
   },
-  "localData": {
-    "enabled": true,
-    "defaultChapterId": 2,
-    "surahFiles": [
-      {
-        "path": "data/surah-002.json"
-      }
-    ]
+  "runtime": {
+    "mode": "api",
+    "defaultChapterId": 2
   },
   "referenceSources": [
     {
