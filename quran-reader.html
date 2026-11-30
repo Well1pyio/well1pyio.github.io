@@ -84,8 +84,12 @@
             <label id="navSelectLabel" for="chapterPageSelect">Chapter Page</label>
             <select id="chapterPageSelect"></select>
           </div>
+          <button id="readerSettingsToggle" type="button" class="secondary-btn settings-btn">
+            <i class="bi bi-gear" aria-hidden="true"></i>
+            Settings
+          </button>
 
-          <div id="readingOptions" class="reading-options">
+          <div id="readingOptions" class="reading-options" hidden>
             <div class="field toggle-field">
               <label for="toggleTranslation">Show Translation</label>
               <input id="toggleTranslation" type="checkbox" checked />
@@ -105,6 +109,7 @@
           </div>
         </section>
 
+        <h2 id="readerHeading" class="reader-heading"></h2>
         <p id="pageInfo" class="page-info-top"></p>
 
         <section class="reader-pane">

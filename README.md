@@ -17,6 +17,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
   - 3 top tabs: Home, Verse by Verse, Reading
   - Quran selector on top
   - Verse by Verse tab for single-ayah navigation with translation/tafsir options
+  - Verse mode includes a Settings button to show/hide translation and tafsir selectors
   - Reading tab for simple paged mode (10 ayat)
   - Surah selection and chapter page/ayah selection
   - 10 ayat per page in a simple paginated reader

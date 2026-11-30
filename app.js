@@ -19,6 +19,8 @@ const prevPageSideBtn = document.getElementById("prevPageSideBtn");
 const nextPageSideBtn = document.getElementById("nextPageSideBtn");
 const homeSummary = document.getElementById("homeSummary");
 const openReadBtn = document.getElementById("openReadBtn");
+const readerHeading = document.getElementById("readerHeading");
+const readerSettingsToggle = document.getElementById("readerSettingsToggle");
 const appTabs = Array.from(document.querySelectorAll(".app-tab"));
 const readingOptions = document.getElementById("readingOptions");
 const homeFeature = document.getElementById("feature-home");
@@ -28,7 +30,8 @@ let surahs = [];
 let currentSurah = null;
 let currentPage = 1;
 let readingMode = "verse";
-let currentFeature = "home";
+let currentFeature = "verse";
+let settingsOpen = false;
 let touchStartX = 0;
 let touchStartY = 0;
 let bookmarks = [];
@@ -57,6 +60,7 @@ function saveReaderPrefs() {
     page: Number(chapterPageSelect.value) || null,
     readingMode,
     currentFeature,
+    settingsOpen,
     showTranslation: Boolean(toggleTranslation.checked),
     showTafsir: Boolean(toggleTafsir.checked),
     translationIds: getSelectedIds(translationSelect),
@@ -96,7 +100,11 @@ function updateReaderUiForMode() {
     navSelectLabel.textContent = readingMode === "verse" ? "Ayah" : "Chapter Page";
   }
   if (readingOptions) {
-    readingOptions.hidden = readingMode !== "verse";
+    readingOptions.hidden = readingMode !== "verse" || !settingsOpen;
+  }
+  if (readerSettingsToggle) {
+    readerSettingsToggle.hidden = readingMode !== "verse";
+    readerSettingsToggle.setAttribute("aria-expanded", String(settingsOpen));
   }
 }
 
@@ -228,7 +236,13 @@ function appendTafsirBlock(card, resourceName, text) {
 function renderHomeSummary(totalAyat) {
   if (!currentSurah) {
     homeSummary.textContent = "No surah loaded.";
+    if (readerHeading) {
+      readerHeading.textContent = "";
+    }
     return;
+  }
+  if (readerHeading) {
+    readerHeading.textContent = `${currentSurah.id}. ${currentSurah.nameSimple}`;
   }
   homeSummary.textContent = `${currentSurah.id}. ${currentSurah.nameSimple} (${currentSurah.nameArabic}) • Total Ayat: ${totalAyat}`;
 }
@@ -523,6 +537,7 @@ async function init() {
 
   if (savedPrefs) {
     readingMode = savedPrefs.readingMode === "page" ? "page" : "verse";
+    settingsOpen = savedPrefs.settingsOpen === true;
     toggleTranslation.checked = savedPrefs.showTranslation !== false;
     toggleTafsir.checked = savedPrefs.showTafsir === true;
 
@@ -550,10 +565,12 @@ async function init() {
   await renderCurrentPage();
 
   const preferredFeature = savedPrefs?.currentFeature;
-  if (preferredFeature === "reading" || preferredFeature === "verse" || preferredFeature === "home") {
+  if (preferredFeature === "reading" || preferredFeature === "verse") {
     showFeature(preferredFeature);
+  } else if (preferredFeature === "home") {
+    showFeature("verse");
   } else {
-    showFeature("home");
+    showFeature("verse");
   }
 }
 
@@ -564,6 +581,13 @@ appTabs.forEach((tab) => {
 });
 
 openReadBtn.addEventListener("click", () => showFeature("verse"));
+if (readerSettingsToggle) {
+  readerSettingsToggle.addEventListener("click", () => {
+    settingsOpen = !settingsOpen;
+    updateReaderUiForMode();
+    saveReaderPrefs();
+  });
+}
 surahSelect.addEventListener("change", () => {
   onSurahChange().catch((error) => {
     versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;

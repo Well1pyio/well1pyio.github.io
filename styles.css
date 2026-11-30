@@ -1,5 +1,11 @@
 * {
   box-sizing: border-box;
+  border-top: 1px solid var(--line);
+  padding-top: 10px;
+}
+
+.reading-options[hidden] {
+  display: none;
 }
 
 :root {
@@ -168,6 +174,14 @@ body {
   border-radius: 10px;
 }
 
+.settings-btn {
+  align-self: end;
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .app-top {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -258,9 +272,15 @@ body {
 }
 
 .page-info-top {
-  margin: 8px 0 12px;
+  margin: 6px 0 12px;
   color: #334155;
   font-size: 14px;
+}
+
+.reader-heading {
+  margin: 6px 0 0;
+  font-size: 20px;
+  color: #1e3a8a;
 }
 
 .pagination {
