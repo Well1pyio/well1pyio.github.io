@@ -25,6 +25,12 @@ body {
   gap: 10px;
 }
 
+.brand-title {
+  font-weight: 800;
+  color: #0284c7;
+  letter-spacing: 0.2px;
+}
+
 .subtitle {
   margin-top: 8px;
   color: #475569;
