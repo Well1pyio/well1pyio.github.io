@@ -2,11 +2,22 @@
   box-sizing: border-box;
 }
 
+:root {
+  --bg: #f4f8ff;
+  --surface: #ffffff;
+  --surface-soft: #f8fbff;
+  --line: #d9e5f6;
+  --brand: #2b6eea;
+  --brand-deep: #1f57bb;
+  --text: #0f172a;
+  --muted: #4b5c78;
+}
+
 body {
   margin: 0;
-  font-family: Arial, sans-serif;
-  background: #f8fafc;
-  color: #0f172a;
+  font-family: "Inter", "Segoe UI", Arial, sans-serif;
+  background: radial-gradient(circle at top, #f8fbff 0%, var(--bg) 50%, #eef4ff 100%);
+  color: var(--text);
 }
 
 .container {
@@ -27,7 +38,7 @@ body {
 
 .brand-title {
   font-weight: 800;
-  color: #0284c7;
+  color: var(--brand-deep);
   letter-spacing: 0.2px;
 }
 
@@ -49,10 +60,10 @@ body {
 
 .menu-toggle {
   padding: 9px 12px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line);
   border-radius: 8px;
-  background: #ffffff;
-  color: #0f172a;
+  background: var(--surface);
+  color: var(--text);
   font-size: 15px;
   line-height: 1;
   cursor: pointer;
@@ -68,9 +79,9 @@ body {
 
 .site-link {
   text-decoration: none;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #0f172a;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
   padding: 9px 12px;
   border-radius: 999px;
   font-size: 14px;
@@ -78,14 +89,14 @@ body {
 
 .site-link.active,
 .site-link:hover {
-  background: #0ea5e9;
+  background: var(--brand);
   color: #ffffff;
-  border-color: #0ea5e9;
+  border-color: var(--brand);
 }
 
 .content-card {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 16px;
   margin-bottom: 14px;
@@ -101,14 +112,14 @@ body {
   display: inline-block;
   margin-top: 8px;
   text-decoration: none;
-  background: #0ea5e9;
+  background: var(--brand);
   color: #ffffff;
   border-radius: 8px;
   padding: 10px 12px;
 }
 
 .primary-link:hover {
-  background: #0284c7;
+  background: var(--brand-deep);
 }
 
 .status {
@@ -151,15 +162,15 @@ body {
   grid-template-columns: 1fr;
   gap: 10px;
   margin: 14px 0 18px;
-  background: #ffffff;
+  background: var(--surface);
   padding: 16px;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 10px;
 }
 
 .app-top {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 12px;
   padding: 14px;
   margin: 10px 0 12px;
@@ -181,16 +192,16 @@ body {
   gap: 6px;
   padding: 9px 12px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #0f172a;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
   cursor: pointer;
 }
 
 .app-tab.active {
-  background: #0ea5e9;
+  background: var(--brand);
   color: #ffffff;
-  border-color: #0ea5e9;
+  border-color: var(--brand);
 }
 
 .app-feature {
@@ -209,9 +220,9 @@ body {
 .verses-viewport {
   max-height: 70vh;
   overflow-y: auto;
-  border: 1px solid #e2e8f0;
+  border: 1px solid var(--line);
   border-radius: 12px;
-  background: #ffffff;
+  background: var(--surface);
   padding: 12px;
 }
 
@@ -227,9 +238,9 @@ body {
   width: 38px;
   height: 38px;
   border-radius: 999px;
-  border: 1px solid #cbd5e1;
-  background: #ffffff;
-  color: #0f172a;
+  border: 1px solid var(--line);
+  background: var(--surface);
+  color: var(--text);
   font-size: 20px;
   line-height: 1;
   cursor: pointer;
@@ -268,26 +279,26 @@ button,
 textarea {
   padding: 10px;
   border-radius: 8px;
-  border: 1px solid #cbd5e1;
+  border: 1px solid var(--line);
   font-size: 14px;
   font-family: inherit;
 }
 
 button {
-  background: #0ea5e9;
+  background: var(--brand);
   color: white;
   border: none;
   cursor: pointer;
 }
 
 button:hover {
-  background: #0284c7;
+  background: var(--brand-deep);
 }
 
 .secondary-btn {
-  background: #ffffff;
-  color: #0f172a;
-  border: 1px solid #cbd5e1;
+  background: var(--surface);
+  color: var(--text);
+  border: 1px solid var(--line);
 }
 
 .secondary-btn:hover {
@@ -304,8 +315,8 @@ button:hover {
 }
 
 .verse {
-  background: white;
-  border: 1px solid #e2e8f0;
+  background: var(--surface-soft);
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 14px;
 }
@@ -329,9 +340,11 @@ button:hover {
 
 .arabic {
   direction: rtl;
-  font-size: 28px;
+  font-family: "Amiri Quran", "Noto Naskh Arabic", "Amiri", serif;
+  font-size: 34px;
   line-height: 1.8;
-  margin: 0 0 8px;
+  margin: 2px 0 12px;
+  color: #1e3a8a;
 }
 
 .english {
@@ -363,8 +376,8 @@ button:hover {
 }
 
 .bookmark-item {
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
+  background: var(--surface);
+  border: 1px solid var(--line);
   border-radius: 10px;
   padding: 10px;
   margin-bottom: 8px;
@@ -380,6 +393,51 @@ button:hover {
 
 .bookmark-link:hover {
   text-decoration: underline;
+}
+
+.meta-block {
+  margin-top: 10px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  background: #ffffff;
+  border: 1px solid #dbe7fb;
+}
+
+.tafsir-block {
+  background: #f8fbff;
+}
+
+.meta-label {
+  margin: 0 0 6px;
+  font-size: 12px;
+  color: #5b6b88;
+}
+
+.toggle-field {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--surface-soft);
+  padding: 10px 12px;
+}
+
+.toggle-field label {
+  margin: 0;
+}
+
+input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  padding: 0;
+  accent-color: var(--brand);
+}
+
+.app-tab i,
+.secondary-btn i {
+  font-size: 14px;
 }
 
 .plain-list {
@@ -425,7 +483,7 @@ button:hover {
   }
 
   .controls {
-    grid-template-columns: 1fr 1fr 1fr auto;
+    grid-template-columns: 1fr 1fr;
     align-items: end;
   }
 
@@ -434,7 +492,7 @@ button:hover {
   }
 
   .arabic {
-    font-size: 30px;
+    font-size: 36px;
   }
 
   .side-page-btn {

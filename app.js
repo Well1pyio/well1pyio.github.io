@@ -1,9 +1,16 @@
 const surahFiles = ["data/surah-002.json"];
 const pageSize = 10;
 const bookmarkStorageKey = "quraanly.reader.bookmarks.v1";
+const quranApiBase = "https://api.quran.com/api/v4";
+const defaultTranslationIds = [20];
+const defaultTafsirIds = [169];
 
 const surahSelect = document.getElementById("surahSelect");
 const chapterPageSelect = document.getElementById("chapterPageSelect");
+const translationSelect = document.getElementById("translationSelect");
+const tafsirSelect = document.getElementById("tafsirSelect");
+const toggleTranslation = document.getElementById("toggleTranslation");
+const toggleTafsir = document.getElementById("toggleTafsir");
 const versesViewport = document.getElementById("versesViewport");
 const versesEl = document.getElementById("verses");
 const pageInfoEl = document.getElementById("pageInfo");
@@ -32,6 +39,10 @@ let currentPage = 1;
 let touchStartX = 0;
 let touchStartY = 0;
 let bookmarks = [];
+let translationResources = [];
+let tafsirResources = [];
+const translationCache = new Map();
+const tafsirCache = new Map();
 
 function getCurrentRange(totalAyat, safePage) {
   const start = (safePage - 1) * pageSize;
@@ -39,12 +50,22 @@ function getCurrentRange(totalAyat, safePage) {
   return { start, end };
 }
 
-async function getJson(path) {
-  const response = await fetch(path);
+async function getJson(url) {
+  const response = await fetch(url);
   if (!response.ok) {
-    throw new Error(`Failed to load ${path}: ${response.status}`);
+    throw new Error(`Failed to load ${url}: ${response.status}`);
   }
   return response.json();
+}
+
+function getSelectedIds(selectEl) {
+  return Array.from(selectEl.selectedOptions).map((option) => Number(option.value));
+}
+
+function stripHtml(htmlText) {
+  const parser = new DOMParser();
+  const doc = parser.parseFromString(htmlText || "", "text/html");
+  return doc.body.textContent || "";
 }
 
 function showFeature(featureKey) {
@@ -107,15 +128,45 @@ function populateChapterPages() {
   chapterPageSelect.value = String(currentPage);
 }
 
+function populateResourceOptions(selectEl, resources, defaultIds) {
+  selectEl.innerHTML = "";
+  resources.forEach((resource) => {
+    const option = document.createElement("option");
+    option.value = String(resource.id);
+    option.textContent = resource.name;
+    option.selected = defaultIds.includes(resource.id);
+    selectEl.append(option);
+  });
+}
+
 function createVerseCard(verse) {
   const card = document.createElement("article");
   card.className = "verse";
   card.innerHTML = `
     <p class="verse-number">${currentSurah.chapter.id}:${verse.ayah}</p>
     <p class="arabic">${verse.arabic}</p>
-    <p class="english">${verse.english}</p>
   `;
   return card;
+}
+
+function appendTranslationBlock(card, resourceName, text) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "meta-block";
+  wrapper.innerHTML = `
+    <p class="meta-label">Translation • ${resourceName}</p>
+    <p class="english">${text}</p>
+  `;
+  card.append(wrapper);
+}
+
+function appendTafsirBlock(card, resourceName, text) {
+  const wrapper = document.createElement("div");
+  wrapper.className = "meta-block tafsir-block";
+  wrapper.innerHTML = `
+    <p class="meta-label">Tafsir • ${resourceName}</p>
+    <p class="english">${text}</p>
+  `;
+  card.append(wrapper);
 }
 
 function renderHomeSummary(totalAyat) {
@@ -199,7 +250,83 @@ function addCurrentPageBookmark() {
   }
 }
 
-function renderCurrentPage() {
+async function getTranslationsForChapter(resourceId, chapterNumber) {
+  const cacheKey = `${resourceId}|${chapterNumber}`;
+  if (translationCache.has(cacheKey)) {
+    return translationCache.get(cacheKey);
+  }
+
+  const payload = await getJson(
+    `${quranApiBase}/quran/translations/${resourceId}?chapter_number=${chapterNumber}`
+  );
+  const byAyah = new Map();
+  (payload.translations || []).forEach((item, index) => {
+    byAyah.set(index + 1, item.text || "");
+  });
+  translationCache.set(cacheKey, byAyah);
+  return byAyah;
+}
+
+async function getTafsirForVerse(resourceId, verseKey) {
+  const cacheKey = `${resourceId}|${verseKey}`;
+  if (tafsirCache.has(cacheKey)) {
+    return tafsirCache.get(cacheKey);
+  }
+
+  const payload = await getJson(`${quranApiBase}/tafsirs/${resourceId}/by_ayah/${verseKey}`);
+  const text = payload.tafsir?.text || "";
+  tafsirCache.set(cacheKey, text);
+  return text;
+}
+
+async function enrichVerseCards(visibleAyat, cards) {
+  const chapterNumber = currentSurah.chapter.id;
+  const selectedTranslationIds = getSelectedIds(translationSelect);
+  const selectedTafsirIds = getSelectedIds(tafsirSelect);
+
+  if (toggleTranslation.checked && selectedTranslationIds.length) {
+    const translationMaps = await Promise.all(
+      selectedTranslationIds.map(async (resourceId) => {
+        const resource = translationResources.find((item) => item.id === resourceId);
+        const map = await getTranslationsForChapter(resourceId, chapterNumber);
+        return { resourceName: resource?.name || `Translation ${resourceId}`, map };
+      })
+    );
+
+    visibleAyat.forEach((verse, index) => {
+      translationMaps.forEach((entry) => {
+        const text = entry.map.get(verse.ayah);
+        if (text) {
+          appendTranslationBlock(cards[index], entry.resourceName, text);
+        }
+      });
+    });
+  }
+
+  if (toggleTafsir.checked && selectedTafsirIds.length) {
+    const tafsirTasks = visibleAyat.flatMap((verse, verseIndex) =>
+      selectedTafsirIds.map(async (resourceId) => {
+        const resource = tafsirResources.find((item) => item.id === resourceId);
+        const verseKey = `${chapterNumber}:${verse.ayah}`;
+        const text = await getTafsirForVerse(resourceId, verseKey);
+        return {
+          verseIndex,
+          resourceName: resource?.name || `Tafsir ${resourceId}`,
+          text: stripHtml(text)
+        };
+      })
+    );
+
+    const results = await Promise.all(tafsirTasks);
+    results.forEach((result) => {
+      if (result.text) {
+        appendTafsirBlock(cards[result.verseIndex], result.resourceName, result.text);
+      }
+    });
+  }
+}
+
+async function renderCurrentPage() {
   if (!currentSurah) {
     versesEl.innerHTML = "<p>No surah loaded.</p>";
     pageInfoEl.textContent = "";
@@ -216,8 +343,10 @@ function renderCurrentPage() {
   const visibleAyat = currentSurah.verses.slice(start, end);
 
   versesEl.innerHTML = "";
-  visibleAyat.forEach((verse) => {
-    versesEl.append(createVerseCard(verse));
+  const cards = visibleAyat.map((verse) => {
+    const card = createVerseCard(verse);
+    versesEl.append(card);
+    return card;
   });
 
   chapterPageSelect.value = String(safePage);
@@ -231,6 +360,8 @@ function renderCurrentPage() {
   }
   pageInfoEl.textContent = `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
   renderHomeSummary(totalAyat);
+
+  await enrichVerseCards(visibleAyat, cards);
 }
 
 function onSurahChange() {
@@ -238,22 +369,30 @@ function onSurahChange() {
   currentSurah = surahs.find((entry) => entry.chapter.id === surahId) || null;
   currentPage = 1;
   populateChapterPages();
-  renderCurrentPage();
+  renderCurrentPage().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
 }
 
 function onChapterPageChange() {
   currentPage = Number(chapterPageSelect.value) || 1;
-  renderCurrentPage();
+  renderCurrentPage().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
 }
 
 function goToPreviousPage() {
   currentPage -= 1;
-  renderCurrentPage();
+  renderCurrentPage().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
 }
 
 function goToNextPage() {
   currentPage += 1;
-  renderCurrentPage();
+  renderCurrentPage().catch((error) => {
+    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+  });
 }
 
 function onTouchStart(event) {
@@ -291,6 +430,22 @@ function openListenPage() {
   window.open(`https://quran.com/${currentSurah.chapter.id}`, "_blank", "noopener");
 }
 
+async function loadResources() {
+  const translationsPayload = await getJson(`${quranApiBase}/resources/translations?language=en`);
+  translationResources = (translationsPayload.translations || [])
+    .filter((item) => item.language_name === "english")
+    .map((item) => ({ id: item.id, name: item.name }))
+    .slice(0, 12);
+
+  const tafsirPayload = await getJson(`${quranApiBase}/resources/tafsirs`);
+  tafsirResources = (tafsirPayload.tafsirs || [])
+    .filter((item) => String(item.language_name).toLowerCase() === "english")
+    .map((item) => ({ id: item.id, name: item.name }));
+
+  populateResourceOptions(translationSelect, translationResources, defaultTranslationIds);
+  populateResourceOptions(tafsirSelect, tafsirResources, defaultTafsirIds);
+}
+
 async function init() {
   const loaded = await Promise.all(
     surahFiles.map(async (path) => {
@@ -311,12 +466,13 @@ async function init() {
     throw new Error("No surah data available.");
   }
 
+  await loadResources();
   loadBookmarks();
   populateSurahSelect();
   currentSurah = surahs[0];
   currentPage = 1;
   populateChapterPages();
-  renderCurrentPage();
+  await renderCurrentPage();
   renderBookmarks();
 }
 
@@ -333,6 +489,10 @@ featureSearch.addEventListener("input", (event) => {
 openReadBtn.addEventListener("click", () => showFeature("read"));
 surahSelect.addEventListener("change", onSurahChange);
 chapterPageSelect.addEventListener("change", onChapterPageChange);
+translationSelect.addEventListener("change", onChapterPageChange);
+tafsirSelect.addEventListener("change", onChapterPageChange);
+toggleTranslation.addEventListener("change", onChapterPageChange);
+toggleTafsir.addEventListener("change", onChapterPageChange);
 prevPageBtn.addEventListener("click", goToPreviousPage);
 nextPageBtn.addEventListener("click", goToNextPage);
 bookmarkPageBtn.addEventListener("click", addCurrentPageBookmark);

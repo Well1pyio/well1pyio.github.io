@@ -4,6 +4,12 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Quraanly | Quran Reader</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Amiri+Quran&family=Noto+Naskh+Arabic:wght@400;500;700&display=swap"
+      rel="stylesheet"
+    />
     <link
       rel="stylesheet"
       href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css"
@@ -93,6 +99,22 @@
           <div class="field">
             <label for="chapterPageSelect">Chapter Page</label>
             <select id="chapterPageSelect"></select>
+          </div>
+          <div class="field toggle-field">
+            <label for="toggleTranslation">Show Translation</label>
+            <input id="toggleTranslation" type="checkbox" checked />
+          </div>
+          <div class="field">
+            <label for="translationSelect">Translations (multiple)</label>
+            <select id="translationSelect" multiple size="3"></select>
+          </div>
+          <div class="field toggle-field">
+            <label for="toggleTafsir">Show Tafsir</label>
+            <input id="toggleTafsir" type="checkbox" />
+          </div>
+          <div class="field">
+            <label for="tafsirSelect">Tafsir (multiple)</label>
+            <select id="tafsirSelect" multiple size="4"></select>
           </div>
         </section>
 
