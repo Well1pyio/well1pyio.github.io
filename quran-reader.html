@@ -93,11 +93,18 @@
       <section id="feature-read" class="app-feature">
         <section class="controls">
           <div class="field">
+            <label for="readingModeSelect">Reading Mode</label>
+            <select id="readingModeSelect">
+              <option value="page">Page mode (10 ayat)</option>
+              <option value="verse">Verse by verse</option>
+            </select>
+          </div>
+          <div class="field">
             <label for="surahSelect">Surah</label>
             <select id="surahSelect"></select>
           </div>
           <div class="field">
-            <label for="chapterPageSelect">Chapter Page</label>
+            <label id="navSelectLabel" for="chapterPageSelect">Chapter Page</label>
             <select id="chapterPageSelect"></select>
           </div>
           <div class="field toggle-field">

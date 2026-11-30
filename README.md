@@ -15,6 +15,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 
 - **Quran Reader page** includes:
   - Top app navigation with search: Home, Read Quran, Listen, Bookmarks, Profile
+  - Reading mode switch: Page mode (10 ayat) or Verse-by-verse mode
   - Surah selection and chapter page selection
   - 10 ayat per page in a simple paginated reader
   - Side Previous/Next controls + swipe support
