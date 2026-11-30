@@ -4,6 +4,7 @@ const pageSize = 10;
 const statusEl = document.getElementById("status");
 const surahSelect = document.getElementById("surahSelect");
 const chapterPageSelect = document.getElementById("chapterPageSelect");
+const versesViewport = document.getElementById("versesViewport");
 const versesEl = document.getElementById("verses");
 const pageInfoEl = document.getElementById("pageInfo");
 const prevPageBtn = document.getElementById("prevPageBtn");
@@ -12,6 +13,8 @@ const nextPageBtn = document.getElementById("nextPageBtn");
 let surahs = [];
 let currentSurah = null;
 let currentPage = 1;
+let touchStartX = 0;
+let touchStartY = 0;
 
 function setStatus(message) {
   statusEl.textContent = message;
@@ -117,6 +120,34 @@ function goToNextPage() {
   renderCurrentPage();
 }
 
+function onTouchStart(event) {
+  const firstTouch = event.touches[0];
+  touchStartX = firstTouch.clientX;
+  touchStartY = firstTouch.clientY;
+}
+
+function onTouchEnd(event) {
+  if (!event.changedTouches.length) {
+    return;
+  }
+
+  const endTouch = event.changedTouches[0];
+  const deltaX = endTouch.clientX - touchStartX;
+  const deltaY = endTouch.clientY - touchStartY;
+  const horizontalSwipe = Math.abs(deltaX) > 50 && Math.abs(deltaX) > Math.abs(deltaY);
+
+  if (!horizontalSwipe) {
+    return;
+  }
+
+  if (deltaX < 0) {
+    goToNextPage();
+    return;
+  }
+
+  goToPreviousPage();
+}
+
 async function init() {
   try {
     const loaded = await Promise.all(
@@ -152,5 +183,9 @@ surahSelect.addEventListener("change", onSurahChange);
 chapterPageSelect.addEventListener("change", onChapterPageChange);
 prevPageBtn.addEventListener("click", goToPreviousPage);
 nextPageBtn.addEventListener("click", goToNextPage);
+if (versesViewport) {
+  versesViewport.addEventListener("touchstart", onTouchStart, { passive: true });
+  versesViewport.addEventListener("touchend", onTouchEnd, { passive: true });
+}
 
 init();

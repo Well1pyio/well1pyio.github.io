@@ -18,6 +18,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
   - Chapter page selection
   - 10 ayat per page in a scrollable reader
   - Previous/Next pagination controls
+  - Touch swipe: right-to-left for next page, left-to-right for previous page
 - **Responsive UI**: optimized layout for mobile, tablet, and desktop.
 - **Device-friendly menu**: 3-line (hamburger) menu toggle across all pages.
 - **No configuration-loading screen** in the reader flow.
