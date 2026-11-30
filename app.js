@@ -6,7 +6,6 @@ const defaultTranslationIds = [20];
 const defaultTafsirIds = [169];
 
 const surahSelect = document.getElementById("surahSelect");
-const readingModeSelect = document.getElementById("readingModeSelect");
 const navSelectLabel = document.getElementById("navSelectLabel");
 const chapterPageSelect = document.getElementById("chapterPageSelect");
 const translationSelect = document.getElementById("translationSelect");
@@ -18,24 +17,18 @@ const versesEl = document.getElementById("verses");
 const pageInfoEl = document.getElementById("pageInfo");
 const prevPageSideBtn = document.getElementById("prevPageSideBtn");
 const nextPageSideBtn = document.getElementById("nextPageSideBtn");
-const openListenBtn = document.getElementById("openListenBtn");
-const bookmarkItems = document.getElementById("bookmarkItems");
 const homeSummary = document.getElementById("homeSummary");
 const openReadBtn = document.getElementById("openReadBtn");
-const featureSearch = document.getElementById("featureSearch");
 const appTabs = Array.from(document.querySelectorAll(".app-tab"));
-const appFeatures = {
-  home: document.getElementById("feature-home"),
-  read: document.getElementById("feature-read"),
-  listen: document.getElementById("feature-listen"),
-  bookmarks: document.getElementById("feature-bookmarks"),
-  profile: document.getElementById("feature-profile")
-};
+const readingOptions = document.getElementById("readingOptions");
+const homeFeature = document.getElementById("feature-home");
+const readerFeature = document.getElementById("feature-reader");
 
 let surahs = [];
 let currentSurah = null;
 let currentPage = 1;
-let readingMode = "page";
+let readingMode = "verse";
+let currentFeature = "home";
 let touchStartX = 0;
 let touchStartY = 0;
 let bookmarks = [];
@@ -63,18 +56,13 @@ function saveReaderPrefs() {
     surahId: Number(surahSelect.value) || null,
     page: Number(chapterPageSelect.value) || null,
     readingMode,
+    currentFeature,
     showTranslation: Boolean(toggleTranslation.checked),
     showTafsir: Boolean(toggleTafsir.checked),
     translationIds: getSelectedIds(translationSelect),
     tafsirIds: getSelectedIds(tafsirSelect)
   };
   localStorage.setItem(readerPrefsStorageKey, JSON.stringify(prefs));
-}
-
-function getCurrentRange(totalAyat, safePage) {
-  const start = (safePage - 1) * pageSize;
-  const end = Math.min(start + pageSize, totalAyat);
-  return { start, end };
 }
 
 async function getJson(url) {
@@ -95,37 +83,44 @@ function stripHtml(htmlText) {
   return doc.body.textContent || "";
 }
 
+function setModeByFeature(featureKey) {
+  if (featureKey === "verse") {
+    readingMode = "verse";
+  } else if (featureKey === "reading") {
+    readingMode = "page";
+  }
+}
+
+function updateReaderUiForMode() {
+  if (navSelectLabel) {
+    navSelectLabel.textContent = readingMode === "verse" ? "Ayah" : "Chapter Page";
+  }
+  if (readingOptions) {
+    readingOptions.hidden = readingMode !== "verse";
+  }
+}
+
 function showFeature(featureKey) {
+  currentFeature = featureKey;
+  setModeByFeature(featureKey);
+  updateReaderUiForMode();
+
   appTabs.forEach((tab) => {
     tab.classList.toggle("active", tab.dataset.feature === featureKey);
   });
 
-  Object.entries(appFeatures).forEach(([key, section]) => {
-    section.classList.toggle("active", key === featureKey);
-  });
-}
+  const showReader = featureKey !== "home";
+  homeFeature.classList.toggle("active", !showReader);
+  readerFeature.classList.toggle("active", showReader);
 
-function filterTopFeatures(query) {
-  const normalized = query.trim().toLowerCase();
-  let activeStillVisible = false;
-  let firstVisible = null;
-
-  appTabs.forEach((tab) => {
-    const label = tab.textContent.toLowerCase();
-    const visible = !normalized || label.includes(normalized);
-    tab.hidden = !visible;
-
-    if (visible && !firstVisible) {
-      firstVisible = tab;
-    }
-    if (visible && tab.classList.contains("active")) {
-      activeStillVisible = true;
-    }
-  });
-
-  if (!activeStillVisible && firstVisible) {
-    showFeature(firstVisible.dataset.feature);
+  if (showReader) {
+    populateChapterPages();
+    renderCurrentPage().catch((error) => {
+      versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+    });
   }
+
+  saveReaderPrefs();
 }
 
 function populateSurahSelect() {
@@ -150,10 +145,6 @@ function populateChapterPages() {
       : Math.max(1, Math.ceil(currentSurah.verses.length / pageSize));
   const unitLabel = readingMode === "verse" ? "Ayah" : "Page";
 
-  if (navSelectLabel) {
-    navSelectLabel.textContent = readingMode === "verse" ? "Ayah" : "Chapter Page";
-  }
-
   for (let page = 1; page <= totalUnits; page += 1) {
     const option = document.createElement("option");
     option.value = String(page);
@@ -161,7 +152,9 @@ function populateChapterPages() {
     chapterPageSelect.append(option);
   }
 
-  chapterPageSelect.value = String(currentPage);
+  const safePage = Math.min(Math.max(1, currentPage), totalUnits);
+  chapterPageSelect.value = String(safePage);
+  currentPage = safePage;
 }
 
 function populateResourceOptions(selectEl, resources, defaultIds) {
@@ -257,41 +250,6 @@ function saveBookmarks() {
   localStorage.setItem(bookmarkStorageKey, JSON.stringify(bookmarks));
 }
 
-function renderBookmarks() {
-  bookmarkItems.innerHTML = "";
-  if (!bookmarks.length) {
-    bookmarkItems.innerHTML = "<p class=\"english\">No bookmarks yet.</p>";
-    return;
-  }
-
-  bookmarks.forEach((bookmark) => {
-    const item = document.createElement("article");
-    item.className = "bookmark-item";
-    item.innerHTML = `
-      <p class="verse-number">${bookmark.surahId}:${bookmark.ayah} • ${bookmark.surahName}</p>
-      <p class="english">${bookmark.arabic || ""}</p>
-    `;
-
-    const openBtn = document.createElement("button");
-    openBtn.type = "button";
-    openBtn.className = "bookmark-link";
-    openBtn.textContent = "Open";
-    openBtn.addEventListener("click", async () => {
-      surahSelect.value = String(bookmark.surahId);
-      await onSurahChange();
-      readingMode = "verse";
-      readingModeSelect.value = "verse";
-      populateChapterPages();
-      chapterPageSelect.value = String(bookmark.ayah);
-      await onChapterPageChange();
-      showFeature("read");
-    });
-
-    item.append(openBtn);
-    bookmarkItems.append(item);
-  });
-}
-
 function toggleAyahBookmark(verse) {
   if (!currentSurah || !verse) {
     return;
@@ -313,7 +271,6 @@ function toggleAyahBookmark(verse) {
   }
 
   saveBookmarks();
-  renderBookmarks();
 }
 
 async function getArabicChapterVerses(chapterNumber) {
@@ -366,6 +323,10 @@ async function getTafsirForVerse(resourceId, verseKey) {
 }
 
 async function enrichVerseCards(visibleAyat, cards) {
+  if (readingMode !== "verse") {
+    return;
+  }
+
   const chapterNumber = currentSurah.id;
   const selectedTranslationIds = getSelectedIds(translationSelect);
   const selectedTafsirIds = getSelectedIds(tafsirSelect);
@@ -446,9 +407,10 @@ async function renderCurrentPage() {
   }
   pageInfoEl.textContent =
     readingMode === "verse"
-      ? `Ayah ${safePage} of ${totalAyat}`
+      ? `Ayah ${safePage} of ${totalAyat} | Total Ayat ${totalAyat}`
       : `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
   renderHomeSummary(totalAyat);
+  updateReaderUiForMode();
 
   await enrichVerseCards(visibleAyat, cards);
 }
@@ -467,14 +429,6 @@ async function onSurahChange() {
 
 async function onChapterPageChange() {
   currentPage = Number(chapterPageSelect.value) || 1;
-  await renderCurrentPage();
-  saveReaderPrefs();
-}
-
-async function onReadingModeChange() {
-  readingMode = readingModeSelect.value === "verse" ? "verse" : "page";
-  currentPage = 1;
-  populateChapterPages();
   await renderCurrentPage();
   saveReaderPrefs();
 }
@@ -529,13 +483,6 @@ function onTouchEnd(event) {
   goToPreviousPage();
 }
 
-function openListenPage() {
-  if (!currentSurah) {
-    return;
-  }
-  window.open(`https://quran.com/${currentSurah.id}`, "_blank", "noopener");
-}
-
 async function loadResources() {
   const translationsPayload = await getJson(`${quranApiBase}/resources/translations?language=en`);
   translationResources = (translationsPayload.translations || [])
@@ -575,8 +522,7 @@ async function init() {
   populateSurahSelect();
 
   if (savedPrefs) {
-    readingMode = savedPrefs.readingMode === "verse" ? "verse" : "page";
-    readingModeSelect.value = readingMode;
+    readingMode = savedPrefs.readingMode === "page" ? "page" : "verse";
     toggleTranslation.checked = savedPrefs.showTranslation !== false;
     toggleTafsir.checked = savedPrefs.showTafsir === true;
 
@@ -601,12 +547,14 @@ async function init() {
   currentSurah.verses = await getArabicChapterVerses(currentSurah.id);
   currentPage = Number(savedPrefs?.page) || 1;
   populateChapterPages();
-  if (currentPage > 0) {
-    chapterPageSelect.value = String(currentPage);
-  }
   await renderCurrentPage();
-  renderBookmarks();
-  saveReaderPrefs();
+
+  const preferredFeature = savedPrefs?.currentFeature;
+  if (preferredFeature === "reading" || preferredFeature === "verse" || preferredFeature === "home") {
+    showFeature(preferredFeature);
+  } else {
+    showFeature("home");
+  }
 }
 
 appTabs.forEach((tab) => {
@@ -615,16 +563,7 @@ appTabs.forEach((tab) => {
   });
 });
 
-featureSearch.addEventListener("input", (event) => {
-  filterTopFeatures(event.target.value);
-});
-
-openReadBtn.addEventListener("click", () => showFeature("read"));
-readingModeSelect.addEventListener("change", () => {
-  onReadingModeChange().catch((error) => {
-    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
-  });
-});
+openReadBtn.addEventListener("click", () => showFeature("verse"));
 surahSelect.addEventListener("change", () => {
   onSurahChange().catch((error) => {
     versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
@@ -655,7 +594,6 @@ toggleTafsir.addEventListener("change", () => {
     versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
   });
 });
-openListenBtn.addEventListener("click", openListenPage);
 
 if (prevPageSideBtn) {
   prevPageSideBtn.addEventListener("click", goToPreviousPage);

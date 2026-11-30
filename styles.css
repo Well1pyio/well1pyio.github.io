@@ -176,22 +176,23 @@ body {
   margin: 10px 0 12px;
 }
 
-.app-search {
+.app-quran-select {
   margin-bottom: 10px;
 }
 
 .app-tabs {
-  display: flex;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 8px;
-  flex-wrap: wrap;
 }
 
 .app-tab {
-  display: inline-flex;
+  display: flex;
   align-items: center;
+  justify-content: center;
   gap: 6px;
   padding: 9px 12px;
-  border-radius: 999px;
+  border-radius: 10px;
   border: 1px solid var(--line);
   background: var(--surface);
   color: var(--text);
@@ -487,6 +488,13 @@ input[type="checkbox"] {
   .controls {
     grid-template-columns: 1fr 1fr;
     align-items: end;
+  }
+
+  .reading-options {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
   }
 
   .actions {

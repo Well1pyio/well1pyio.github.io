@@ -14,13 +14,14 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 ## Features
 
 - **Quran Reader page** includes:
-  - Top app navigation with search: Home, Read Quran, Listen, Bookmarks, Profile
-  - Reading mode switch: Page mode (10 ayat) or Verse-by-verse mode
-  - Surah selection and chapter page selection
+  - 3 top tabs: Home, Verse by Verse, Reading
+  - Quran selector on top
+  - Verse by Verse tab for single-ayah navigation with translation/tafsir options
+  - Reading tab for simple paged mode (10 ayat)
+  - Surah selection and chapter page/ayah selection
   - 10 ayat per page in a simple paginated reader
   - Side Previous/Next controls + swipe support
-  - Toggle translation on/off with multiple translation selection
-  - Toggle tafsir on/off with multiple tafsir selection
+  - Toggle translation/tafsir on verse mode with multiple selection
   - Public icon set and Quran-style Arabic typography
   - Per-ayah bookmark icon (no page-level bookmark button)
   - Touch swipe: right-to-left for next page, left-to-right for previous page

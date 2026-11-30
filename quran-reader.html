@@ -46,13 +46,9 @@
       </nav>
 
       <section class="app-top">
-        <div class="field app-search">
-          <label for="featureSearch">Search app features</label>
-          <input
-            id="featureSearch"
-            type="text"
-            placeholder="Search Home, Read Quran, Listen..."
-          />
+        <div class="field app-quran-select">
+          <label for="surahSelect">Quran Selector</label>
+          <select id="surahSelect"></select>
         </div>
 
         <nav class="app-tabs" aria-label="Reader app sections">
@@ -60,21 +56,13 @@
             <i class="bi bi-house-door" aria-hidden="true"></i>
             <span>Home</span>
           </button>
-          <button class="app-tab" type="button" data-feature="read">
+          <button class="app-tab" type="button" data-feature="verse">
             <i class="bi bi-book" aria-hidden="true"></i>
-            <span>Read Quran</span>
+            <span>Verse by Verse</span>
           </button>
-          <button class="app-tab" type="button" data-feature="listen">
-            <i class="bi bi-headphones" aria-hidden="true"></i>
-            <span>Listen</span>
-          </button>
-          <button class="app-tab" type="button" data-feature="bookmarks">
-            <i class="bi bi-bookmark" aria-hidden="true"></i>
-            <span>Bookmarks</span>
-          </button>
-          <button class="app-tab" type="button" data-feature="profile">
-            <i class="bi bi-person-circle" aria-hidden="true"></i>
-            <span>Profile</span>
+          <button class="app-tab" type="button" data-feature="reading">
+            <i class="bi bi-journals" aria-hidden="true"></i>
+            <span>Reading</span>
           </button>
         </nav>
       </section>
@@ -85,43 +73,35 @@
           <p id="homeSummary" class="english"></p>
           <button id="openReadBtn" type="button" class="secondary-btn">
             <i class="bi bi-book" aria-hidden="true"></i>
-            Open Read Quran
+            Open Verse by Verse
           </button>
         </article>
       </section>
 
-      <section id="feature-read" class="app-feature">
+      <section id="feature-reader" class="app-feature">
         <section class="controls">
-          <div class="field">
-            <label for="readingModeSelect">Reading Mode</label>
-            <select id="readingModeSelect">
-              <option value="page">Page mode (10 ayat)</option>
-              <option value="verse">Verse by verse</option>
-            </select>
-          </div>
-          <div class="field">
-            <label for="surahSelect">Surah</label>
-            <select id="surahSelect"></select>
-          </div>
           <div class="field">
             <label id="navSelectLabel" for="chapterPageSelect">Chapter Page</label>
             <select id="chapterPageSelect"></select>
           </div>
-          <div class="field toggle-field">
-            <label for="toggleTranslation">Show Translation</label>
-            <input id="toggleTranslation" type="checkbox" checked />
-          </div>
-          <div class="field">
-            <label for="translationSelect">Translations (multiple)</label>
-            <select id="translationSelect" multiple size="3"></select>
-          </div>
-          <div class="field toggle-field">
-            <label for="toggleTafsir">Show Tafsir</label>
-            <input id="toggleTafsir" type="checkbox" />
-          </div>
-          <div class="field">
-            <label for="tafsirSelect">Tafsir (multiple)</label>
-            <select id="tafsirSelect" multiple size="4"></select>
+
+          <div id="readingOptions" class="reading-options">
+            <div class="field toggle-field">
+              <label for="toggleTranslation">Show Translation</label>
+              <input id="toggleTranslation" type="checkbox" checked />
+            </div>
+            <div class="field">
+              <label for="translationSelect">Translations (multiple)</label>
+              <select id="translationSelect" multiple size="3"></select>
+            </div>
+            <div class="field toggle-field">
+              <label for="toggleTafsir">Show Tafsir</label>
+              <input id="toggleTafsir" type="checkbox" />
+            </div>
+            <div class="field">
+              <label for="tafsirSelect">Tafsir (multiple)</label>
+              <select id="tafsirSelect" multiple size="4"></select>
+            </div>
           </div>
         </section>
 
@@ -150,32 +130,6 @@
             <i class="bi bi-chevron-right" aria-hidden="true"></i>
           </button>
         </section>
-      </section>
-
-      <section id="feature-listen" class="app-feature">
-        <article class="content-card">
-          <h2>Listen</h2>
-          <p class="english">Open current surah recitation on Quran.com.</p>
-          <button id="openListenBtn" type="button" class="secondary-btn">
-            <i class="bi bi-play-circle" aria-hidden="true"></i>
-            Open recitation page
-          </button>
-        </article>
-      </section>
-
-      <section id="feature-bookmarks" class="app-feature">
-        <article class="content-card">
-          <h2>Bookmarks</h2>
-          <div id="bookmarkItems"></div>
-        </article>
-      </section>
-
-      <section id="feature-profile" class="app-feature">
-        <article class="content-card">
-          <h2>Profile</h2>
-          <p class="english">Theme: Single light theme</p>
-          <p class="english">Reading mode: 10 ayat paginated with swipe + arrows</p>
-        </article>
       </section>
     </main>
 
