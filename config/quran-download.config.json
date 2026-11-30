@@ -1,0 +1,55 @@
+{
+  "project": {
+    "name": "Quraanly",
+    "description": "Simple Quran web app (HTML/CSS/JS) with API-based data download config.",
+    "defaultSourceId": "quran-com-public",
+    "defaultTranslationId": 20
+  },
+  "sources": [
+    {
+      "id": "quran-com-public",
+      "name": "Quran.com (Quran Foundation)",
+      "website": "https://quran.com",
+      "documentation": "https://api-docs.quran.foundation/docs/content_apis_versioned/4.0.0/content-apis/",
+      "apiBaseUrl": "https://api.quran.com/api/v4",
+      "requiresAuth": false,
+      "notes": "This config uses publicly accessible endpoints for chapters, Arabic verses (Uthmani), and English translations.",
+      "endpoints": {
+        "chapters": "/chapters",
+        "arabicByChapter": "/quran/verses/uthmani?chapter_number={chapter}",
+        "englishTranslationsList": "/resources/translations?language=en",
+        "englishByChapter": "/quran/translations/{translationId}?chapter_number={chapter}"
+      }
+    },
+    {
+      "id": "alquran-cloud",
+      "name": "AlQuran Cloud API",
+      "website": "https://alquran.cloud",
+      "documentation": "https://alquran.cloud/api",
+      "apiBaseUrl": "https://api.alquran.cloud/v1",
+      "requiresAuth": false,
+      "notes": "Public API for Quran text and translations with edition codes.",
+      "endpoints": {
+        "arabicByChapter": "/surah/{chapter}/quran-uthmani",
+        "englishByChapter": "/surah/{chapter}/en.asad"
+      }
+    },
+    {
+      "id": "quranenc",
+      "name": "QuranEnc (King Salman Global Academy)",
+      "website": "https://quranenc.com/en/home",
+      "documentation": "https://quranenc.com/en/home",
+      "apiBaseUrl": "https://quranenc.com/api/v1",
+      "requiresAuth": false,
+      "notes": "Provides vetted translations and downloadable CSV/SQLite/XML files; review their terms before republishing."
+    },
+    {
+      "id": "tanzil",
+      "name": "Tanzil Project",
+      "website": "https://tanzil.net",
+      "documentation": "https://tanzil.net/docs/download",
+      "requiresAuth": false,
+      "notes": "Authoritative Quran text downloads in UTF-8, useful for offline baselines."
+    }
+  ]
+}
