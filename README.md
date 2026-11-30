@@ -5,28 +5,27 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 ## Structure
 
 - `index.html` - public home page
-- `quran-reader.html` - Quran reader app (Home, Read, Search)
+- `quran-reader.html` - Quran reader app
 - `about-quraanly.html`, `tafsir.html`, `memorization-program.html`, `courses.html`, `blog.html`, `donations.html`, `contact-us.html` - content pages
 - `styles.css` - light theme styling and cards
-- `app.js` - local configuration loading, surah/ayah rendering, search
-- `config/quran-download.config.json` - local reader configuration
+- `app.js` - surah loading and paginated reading logic
 - `data/` - local surah JSON files
 
 ## Features
 
 - **Quran Reader page** includes:
-  - Home screen with random ayah card
-  - Read screen with easy Surah + Ayah selection
-  - Search screen for loaded surah ayat
-- **Bookmark + Share**: bookmark ayat to local storage and share/copy ayah text and link.
+  - Surah selection
+  - Chapter page selection
+  - 10 ayat per page in a scrollable reader
+  - Previous/Next pagination controls
 - **Responsive UI**: optimized layout for mobile, tablet, and desktop.
 - **Device-friendly menu**: 3-line (hamburger) menu toggle across all pages.
-- **Local-only flow**: surah data is read from local JSON files (no remote surah/translation loading).
+- **No configuration-loading screen** in the reader flow.
 - No JSON download button in UI.
 
 ## Run
 
-Because this project loads JSON config using `fetch`, run it with a local server:
+Because this project loads data files using `fetch`, run it with a local server:
 
 ```powershell
 python -m http.server 8080

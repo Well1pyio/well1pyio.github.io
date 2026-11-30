@@ -145,6 +145,23 @@ body {
   gap: 6px;
 }
 
+.verses-viewport {
+  max-height: 70vh;
+  overflow-y: auto;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  background: #ffffff;
+  padding: 12px;
+}
+
+.pagination {
+  margin-top: 14px;
+  display: flex;
+  gap: 10px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
 label {
   font-size: 14px;
   color: #334155;
