@@ -1,5 +1,6 @@
 const pageSize = 10;
 const bookmarkStorageKey = "quraanly.reader.bookmarks.v1";
+const readerPrefsStorageKey = "quraanly.reader.prefs.v1";
 const quranApiBase = "https://api.quran.com/api/v4";
 const defaultTranslationIds = [20];
 const defaultTafsirIds = [169];
@@ -43,6 +44,31 @@ let tafsirResources = [];
 const arabicChapterCache = new Map();
 const translationCache = new Map();
 const tafsirCache = new Map();
+
+function loadReaderPrefs() {
+  try {
+    const raw = localStorage.getItem(readerPrefsStorageKey);
+    if (!raw) {
+      return null;
+    }
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function saveReaderPrefs() {
+  const prefs = {
+    surahId: Number(surahSelect.value) || null,
+    page: Number(chapterPageSelect.value) || null,
+    showTranslation: Boolean(toggleTranslation.checked),
+    showTafsir: Boolean(toggleTafsir.checked),
+    translationIds: getSelectedIds(translationSelect),
+    tafsirIds: getSelectedIds(tafsirSelect)
+  };
+  localStorage.setItem(readerPrefsStorageKey, JSON.stringify(prefs));
+}
 
 function getCurrentRange(totalAyat, safePage) {
   const start = (safePage - 1) * pageSize;
@@ -393,25 +419,35 @@ async function onSurahChange() {
   currentPage = 1;
   populateChapterPages();
   await renderCurrentPage();
+  saveReaderPrefs();
 }
 
 async function onChapterPageChange() {
   currentPage = Number(chapterPageSelect.value) || 1;
   await renderCurrentPage();
+  saveReaderPrefs();
 }
 
 function goToPreviousPage() {
   currentPage -= 1;
-  renderCurrentPage().catch((error) => {
-    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
-  });
+  renderCurrentPage()
+    .then(() => {
+      saveReaderPrefs();
+    })
+    .catch((error) => {
+      versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+    });
 }
 
 function goToNextPage() {
   currentPage += 1;
-  renderCurrentPage().catch((error) => {
-    versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
-  });
+  renderCurrentPage()
+    .then(() => {
+      saveReaderPrefs();
+    })
+    .catch((error) => {
+      versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
+    });
 }
 
 function onTouchStart(event) {
@@ -476,6 +512,8 @@ async function loadSurahList() {
 }
 
 async function init() {
+  const savedPrefs = loadReaderPrefs();
+
   surahs = await loadSurahList();
   if (!surahs.length) {
     throw new Error("No surah data available.");
@@ -484,12 +522,38 @@ async function init() {
   await loadResources();
   loadBookmarks();
   populateSurahSelect();
-  currentSurah = surahs[0];
+
+  if (savedPrefs) {
+    toggleTranslation.checked = savedPrefs.showTranslation !== false;
+    toggleTafsir.checked = savedPrefs.showTafsir === true;
+
+    if (Array.isArray(savedPrefs.translationIds)) {
+      const selected = new Set(savedPrefs.translationIds.map((id) => Number(id)));
+      Array.from(translationSelect.options).forEach((option) => {
+        option.selected = selected.has(Number(option.value));
+      });
+    }
+
+    if (Array.isArray(savedPrefs.tafsirIds)) {
+      const selected = new Set(savedPrefs.tafsirIds.map((id) => Number(id)));
+      Array.from(tafsirSelect.options).forEach((option) => {
+        option.selected = selected.has(Number(option.value));
+      });
+    }
+  }
+
+  const preferredSurahId = Number(savedPrefs?.surahId);
+  currentSurah = surahs.find((item) => item.id === preferredSurahId) || surahs[0];
+  surahSelect.value = String(currentSurah.id);
   currentSurah.verses = await getArabicChapterVerses(currentSurah.id);
-  currentPage = 1;
+  currentPage = Number(savedPrefs?.page) || 1;
   populateChapterPages();
+  if (currentPage > 0) {
+    chapterPageSelect.value = String(currentPage);
+  }
   await renderCurrentPage();
   renderBookmarks();
+  saveReaderPrefs();
 }
 
 appTabs.forEach((tab) => {
