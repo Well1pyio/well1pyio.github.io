@@ -13,7 +13,16 @@
         <p class="subtitle">Read Quran with Arabic and English translation</p>
       </header>
 
-      <nav class="site-nav" aria-label="Main navigation">
+      <button
+        id="menuToggle"
+        class="menu-toggle"
+        type="button"
+        aria-expanded="false"
+        aria-controls="mainNav"
+      >
+        ☰ Menu
+      </button>
+      <nav id="mainNav" class="site-nav" aria-label="Main navigation">
         <a class="site-link" href="index.html">Home</a>
         <a class="site-link" href="about-quraanly.html">About Quraanly</a>
         <a class="site-link active" href="quran-reader.html">Quran Reader</a>
@@ -76,6 +85,7 @@
       </section>
     </main>
 
+    <script src="nav.js"></script>
     <script src="app.js"></script>
   </body>
 </html>

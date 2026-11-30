@@ -20,6 +20,7 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
   - Search screen for loaded surah ayat
 - **Bookmark + Share**: bookmark ayat to local storage and share/copy ayah text and link.
 - **Responsive UI**: optimized layout for mobile, tablet, and desktop.
+- **Device-friendly menu**: 3-line (hamburger) menu toggle across all pages.
 - **Local-only flow**: surah data is read from local JSON files (no remote surah/translation loading).
 - No JSON download button in UI.
 
