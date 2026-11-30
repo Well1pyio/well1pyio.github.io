@@ -10,18 +10,75 @@ body {
 }
 
 .container {
-  max-width: 980px;
+  max-width: 1080px;
   margin: 0 auto;
-  padding: 24px 16px 32px;
+  padding: 24px 16px 36px;
 }
 
-h1 {
+.site-header h1 {
   margin: 0;
 }
 
 .subtitle {
   margin-top: 8px;
   color: #475569;
+}
+
+.site-nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin: 18px 0;
+}
+
+.site-link {
+  text-decoration: none;
+  border: 1px solid #cbd5e1;
+  background: #ffffff;
+  color: #0f172a;
+  padding: 9px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+}
+
+.site-link.active,
+.site-link:hover {
+  background: #0ea5e9;
+  color: #ffffff;
+  border-color: #0ea5e9;
+}
+
+.content-card {
+  background: #ffffff;
+  border: 1px solid #e2e8f0;
+  border-radius: 12px;
+  padding: 16px;
+  margin-bottom: 14px;
+}
+
+.feature-grid {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 12px;
+}
+
+.primary-link {
+  display: inline-block;
+  margin-top: 8px;
+  text-decoration: none;
+  background: #0ea5e9;
+  color: #ffffff;
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+
+.primary-link:hover {
+  background: #0284c7;
+}
+
+.status {
+  margin: 12px 0 16px;
+  color: #334155;
 }
 
 .tabs {
@@ -77,11 +134,13 @@ label {
 
 select,
 input,
-button {
+button,
+textarea {
   padding: 10px;
   border-radius: 8px;
   border: 1px solid #cbd5e1;
   font-size: 14px;
+  font-family: inherit;
 }
 
 button {
@@ -109,11 +168,6 @@ button:hover {
   align-self: end;
 }
 
-.status {
-  margin: 12px 0 16px;
-  color: #334155;
-}
-
 .verses {
   display: grid;
   gap: 12px;
@@ -126,17 +180,15 @@ button:hover {
   padding: 14px;
 }
 
-.small-card {
-  max-width: 620px;
-  background: #ffffff;
-  border: 1px solid #e2e8f0;
-  border-radius: 12px;
-  padding: 14px;
-  margin-bottom: 10px;
+.small-card,
+.single-ayah,
+.search-panel,
+.bookmarks-panel {
+  max-width: 720px;
 }
 
-.single-ayah {
-  max-width: 700px;
+.small-card {
+  margin-bottom: 10px;
 }
 
 .verse-number {
@@ -174,12 +226,10 @@ button:hover {
   display: grid;
   gap: 6px;
   margin-bottom: 16px;
-  max-width: 620px;
 }
 
 .bookmarks-panel {
   margin-top: 18px;
-  max-width: 620px;
 }
 
 .bookmark-item {
@@ -198,9 +248,23 @@ button:hover {
   cursor: pointer;
 }
 
+.plain-list {
+  margin: 0;
+  padding-left: 18px;
+  color: #1e293b;
+}
+
+.plain-list li {
+  margin-bottom: 6px;
+}
+
 @media (min-width: 600px) {
   .container {
     padding: 24px 20px 36px;
+  }
+
+  .feature-grid {
+    grid-template-columns: 1fr 1fr;
   }
 
   .controls {
@@ -214,6 +278,10 @@ button:hover {
 }
 
 @media (min-width: 900px) {
+  .feature-grid {
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+
   .controls {
     grid-template-columns: 1fr 1fr 1fr auto;
     align-items: end;

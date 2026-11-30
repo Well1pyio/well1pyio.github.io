@@ -3,74 +3,56 @@
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Quraanly</title>
+    <title>Quraanly | Home</title>
     <link rel="stylesheet" href="styles.css" />
   </head>
   <body>
     <main class="container">
-      <header>
+      <header class="site-header">
         <h1>Quraanly</h1>
-        <p class="subtitle">Arabic + English Quran Viewer</p>
+        <p class="subtitle">A simple path to read, learn, and live the Quran</p>
       </header>
 
-      <nav class="tabs" aria-label="App screens">
-        <button class="tab-btn active" type="button" data-screen="home">Home</button>
-        <button class="tab-btn" type="button" data-screen="read">Read</button>
-        <button class="tab-btn" type="button" data-screen="search">Search</button>
+      <nav class="site-nav" aria-label="Main navigation">
+        <a class="site-link active" href="index.html">Home</a>
+        <a class="site-link" href="about-quraanly.html">About Quraanly</a>
+        <a class="site-link" href="quran-reader.html">Quran Reader</a>
+        <a class="site-link" href="tafsir.html">Tafsir</a>
+        <a class="site-link" href="memorization-program.html">Memorization Program</a>
+        <a class="site-link" href="courses.html">Courses</a>
+        <a class="site-link" href="blog.html">Blog</a>
+        <a class="site-link" href="donations.html">Donations</a>
+        <a class="site-link" href="contact-us.html">Contact Us</a>
       </nav>
 
-      <p id="status" class="status">Loading configuration...</p>
-
-      <section id="screen-home" class="screen active">
-        <h2>Today’s Ayah</h2>
-        <article id="homeCard" class="small-card"></article>
-        <button id="newRandomBtn" type="button" class="secondary-btn">
-          New random ayah
-        </button>
-
-        <section class="bookmarks-panel">
-          <h3>Bookmarks</h3>
-          <div id="bookmarksList"></div>
-        </section>
+      <section class="content-card">
+        <h2>Welcome to Quraanly</h2>
+        <p>
+          Quraanly is a clean and focused platform for Quran reading, reflection, and
+          daily learning. Start with the Quran Reader, search ayat, bookmark verses,
+          and share with family and friends.
+        </p>
+        <p>
+          Explore Tafsir guidance, memorization tracks, learning courses, and community
+          support through donations and contact channels.
+        </p>
+        <a class="primary-link" href="quran-reader.html">Open Quran Reader</a>
       </section>
 
-      <section id="screen-read" class="screen">
-        <h2>Read</h2>
-        <section class="controls">
-          <div class="field">
-            <label for="chapterSelect">Surah</label>
-            <select id="chapterSelect"></select>
-          </div>
-          <div class="field">
-            <label for="translationSelect">English Translation</label>
-            <select id="translationSelect"></select>
-          </div>
-          <div class="field">
-            <label for="ayahSelect">Ayah</label>
-            <select id="ayahSelect"></select>
-          </div>
-          <div class="actions">
-            <button id="loadBtn" type="button">Load Surah</button>
-          </div>
-        </section>
-
-        <section id="singleAyah" class="single-ayah"></section>
-      </section>
-
-      <section id="screen-search" class="screen">
-        <h2>Search</h2>
-        <section class="search-panel">
-          <label for="searchInput">Search in loaded surah</label>
-          <input
-            id="searchInput"
-            type="text"
-            placeholder="Type Arabic or English text..."
-          />
-        </section>
-        <section id="searchResults" class="verses"></section>
+      <section class="feature-grid">
+        <article class="content-card">
+          <h3>Read with clarity</h3>
+          <p>View Arabic ayat with English translation in a simple reader experience.</p>
+        </article>
+        <article class="content-card">
+          <h3>Search quickly</h3>
+          <p>Find ayat text from loaded surah and continue your study flow.</p>
+        </article>
+        <article class="content-card">
+          <h3>Save and share</h3>
+          <p>Bookmark meaningful verses and share references instantly.</p>
+        </article>
       </section>
     </main>
-
-    <script src="app.js"></script>
   </body>
 </html>

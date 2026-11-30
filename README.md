@@ -4,16 +4,19 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 
 ## Structure
 
-- `index.html` - multi-screen UI (Home, Read, Search)
+- `index.html` - public home page
+- `quran-reader.html` - Quran reader app (Home, Read, Search)
+- `about-quraanly.html`, `tafsir.html`, `memorization-program.html`, `courses.html`, `blog.html`, `donations.html`, `contact-us.html` - content pages
 - `styles.css` - light theme styling and cards
 - `app.js` - configuration loading, surah/ayah rendering, search
 - `config/quran-download.config.json` - source/API configuration
 
 ## Features
 
-- **Home screen**: shows a small random ayah card (Arabic + English) from loaded surah.
-- **Read screen**: select Surah, select English translation, load verses, then select Ayah.
-- **Search screen**: search Arabic/English text within currently loaded surah.
+- **Quran Reader page** includes:
+  - Home screen with random ayah card
+  - Read screen with Surah + Ayah selection
+  - Search screen for loaded surah ayat
 - **Bookmark + Share**: bookmark ayat to local storage and share/copy ayah text and link.
 - **Responsive UI**: optimized layout for mobile, tablet, and desktop.
 - No JSON download button in UI.
