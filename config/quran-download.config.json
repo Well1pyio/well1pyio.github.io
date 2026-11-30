@@ -1,11 +1,19 @@
 {
   "project": {
     "name": "Quraanly",
-    "description": "Simple Quran web app (HTML/CSS/JS) with API-based data download config.",
-    "defaultSourceId": "quran-com-public",
+    "description": "Local configuration for Quran Reader using local JSON files.",
     "defaultTranslationId": 20
   },
-  "sources": [
+  "localData": {
+    "enabled": true,
+    "defaultChapterId": 2,
+    "surahFiles": [
+      {
+        "path": "data/surah-002.json"
+      }
+    ]
+  },
+  "referenceSources": [
     {
       "id": "quran-com-public",
       "name": "Quran.com (Quran Foundation)",

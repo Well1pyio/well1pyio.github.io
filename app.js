@@ -3,9 +3,7 @@ const bookmarkStorageKey = "quraanly.bookmarks.v1";
 
 const statusEl = document.getElementById("status");
 const chapterSelect = document.getElementById("chapterSelect");
-const translationSelect = document.getElementById("translationSelect");
 const ayahSelect = document.getElementById("ayahSelect");
-const loadBtn = document.getElementById("loadBtn");
 const homeCard = document.getElementById("homeCard");
 const singleAyah = document.getElementById("singleAyah");
 const searchInput = document.getElementById("searchInput");
@@ -20,21 +18,13 @@ const screens = {
 };
 
 let appConfig;
-let activeSource;
-let chapters = [];
+let localSurahs = [];
 let loadedVerses = [];
 let currentChapter = null;
 let bookmarks = [];
 
 function setStatus(message) {
   statusEl.textContent = message;
-}
-
-function endpoint(template, replacements) {
-  return Object.keys(replacements).reduce(
-    (result, key) => result.replace(`{${key}}`, String(replacements[key])),
-    template
-  );
 }
 
 function verseIdentity(chapterId, ayah) {
@@ -45,7 +35,7 @@ function chapterDisplayName(chapter) {
   if (!chapter) {
     return "";
   }
-  return `${chapter.id}. ${chapter.name_simple} (${chapter.name_arabic})`;
+  return `${chapter.id}. ${chapter.nameSimple} (${chapter.nameArabic})`;
 }
 
 function stripHtml(htmlText) {
@@ -72,29 +62,14 @@ function showScreen(screenKey) {
   });
 }
 
-function populateChapters(list) {
+function populateChapters(chapters) {
   chapterSelect.innerHTML = "";
-  list.forEach((chapter) => {
+  chapters.forEach((chapter) => {
     const option = document.createElement("option");
     option.value = String(chapter.id);
     option.textContent = chapterDisplayName(chapter);
     chapterSelect.append(option);
   });
-}
-
-function populateTranslations(translations) {
-  translationSelect.innerHTML = "";
-  translations.forEach((translation) => {
-    const option = document.createElement("option");
-    option.value = String(translation.id);
-    option.textContent = `${translation.name} (${translation.author_name})`;
-    translationSelect.append(option);
-  });
-
-  const defaultId = String(appConfig.project.defaultTranslationId);
-  if (translations.some((item) => String(item.id) === defaultId)) {
-    translationSelect.value = defaultId;
-  }
 }
 
 function populateAyat(verses) {
@@ -152,8 +127,8 @@ function addBookmark(verse) {
   bookmarks.unshift({
     id,
     chapterId: currentChapter.id,
-    chapterNameSimple: currentChapter.name_simple,
-    chapterNameArabic: currentChapter.name_arabic,
+    chapterNameSimple: currentChapter.nameSimple,
+    chapterNameArabic: currentChapter.nameArabic,
     ayah: verse.ayah,
     arabic: verse.arabic,
     english: verse.english
@@ -260,7 +235,7 @@ function renderVerseCard(container, verse, chapter, showActions = true) {
 
 function renderHomeRandomCard() {
   if (!loadedVerses.length || !currentChapter) {
-    homeCard.innerHTML = "<p>Load a surah in Read screen to show a random ayah here.</p>";
+    homeCard.innerHTML = "<p>Select a surah to show a random ayah here.</p>";
     return;
   }
 
@@ -273,7 +248,7 @@ function renderSearchResults(query) {
   searchResults.innerHTML = "";
 
   if (!loadedVerses.length || !currentChapter) {
-    searchResults.innerHTML = "<p>Load a surah first from Read screen.</p>";
+    searchResults.innerHTML = "<p>Select a surah first from Read screen.</p>";
     return;
   }
 
@@ -322,9 +297,9 @@ function renderBookmarks() {
     openBtn.type = "button";
     openBtn.className = "bookmark-link";
     openBtn.textContent = "Open in Read";
-    openBtn.addEventListener("click", async () => {
+    openBtn.addEventListener("click", () => {
       chapterSelect.value = String(bookmark.chapterId);
-      await loadSelectedSurah();
+      applySelectedSurah();
       ayahSelect.value = String(bookmark.ayah);
       onAyahChange();
       showScreen("read");
@@ -335,34 +310,22 @@ function renderBookmarks() {
   });
 }
 
-async function loadSelectedSurah() {
-  const chapter = chapterSelect.value;
-  const translationId = translationSelect.value;
+function applySelectedSurah() {
+  const chapterId = Number(chapterSelect.value);
+  const selected = localSurahs.find((item) => item.chapter.id === chapterId);
 
-  setStatus("Loading selected surah...");
+  if (!selected) {
+    loadedVerses = [];
+    currentChapter = null;
+    populateAyat([]);
+    renderVerseCard(singleAyah, null, null, true);
+    renderHomeRandomCard();
+    renderSearchResults(searchInput.value);
+    return;
+  }
 
-  const arabicUrl =
-    activeSource.apiBaseUrl +
-    endpoint(activeSource.endpoints.arabicByChapter, { chapter });
-  const englishUrl =
-    activeSource.apiBaseUrl +
-    endpoint(activeSource.endpoints.englishByChapter, { chapter, translationId });
-
-  const [arabicData, englishData] = await Promise.all([
-    getJson(arabicUrl),
-    getJson(englishUrl)
-  ]);
-
-  const arabicVerses = arabicData.verses || [];
-  const englishVerses = englishData.translations || [];
-
-  loadedVerses = arabicVerses.map((verse, index) => ({
-    ayah: index + 1,
-    arabic: verse.text_uthmani || "",
-    english: englishVerses[index]?.text || ""
-  }));
-
-  currentChapter = chapters.find((item) => String(item.id) === chapter) || null;
+  currentChapter = selected.chapter;
+  loadedVerses = selected.verses;
 
   populateAyat(loadedVerses);
   renderVerseCard(singleAyah, loadedVerses[0], currentChapter, true);
@@ -370,7 +333,7 @@ async function loadSelectedSurah() {
   renderSearchResults(searchInput.value);
   renderBookmarks();
 
-  setStatus(`Loaded Surah ${chapter} with ${loadedVerses.length} ayah(s).`);
+  setStatus(`Loaded local surah ${currentChapter.id} with ${loadedVerses.length} ayah(s).`);
 }
 
 function onAyahChange() {
@@ -379,39 +342,55 @@ function onAyahChange() {
   renderVerseCard(singleAyah, verse, currentChapter, true);
 }
 
+async function loadLocalSurahEntries(localConfig) {
+  if (!localConfig || !localConfig.enabled) {
+    throw new Error("Local data mode is not enabled in config.");
+  }
+
+  const files = Array.isArray(localConfig.surahFiles) ? localConfig.surahFiles : [];
+  if (!files.length) {
+    throw new Error("No local surah files configured.");
+  }
+
+  const entries = await Promise.all(
+    files.map(async (fileEntry) => {
+      const payload = await getJson(fileEntry.path);
+      const chapter = payload.chapter || {};
+      const verses = Array.isArray(payload.verses) ? payload.verses : [];
+
+      return {
+        chapter: {
+          id: Number(chapter.id),
+          nameSimple: chapter.nameSimple || "",
+          nameArabic: chapter.nameArabic || ""
+        },
+        verses
+      };
+    })
+  );
+
+  return entries
+    .filter((entry) => entry.chapter.id && entry.verses.length > 0)
+    .sort((a, b) => a.chapter.id - b.chapter.id);
+}
+
 async function init() {
   try {
     loadBookmarks();
     appConfig = await getJson(configPath);
-    activeSource = appConfig.sources.find(
-      (source) => source.id === appConfig.project.defaultSourceId
-    );
+    localSurahs = await loadLocalSurahEntries(appConfig.localData);
 
-    if (!activeSource) {
-      throw new Error("Default source not found in config.");
+    populateChapters(localSurahs.map((entry) => entry.chapter));
+
+    const defaultChapter = Number(appConfig.localData.defaultChapterId);
+    if (defaultChapter && localSurahs.some((item) => item.chapter.id === defaultChapter)) {
+      chapterSelect.value = String(defaultChapter);
     }
 
-    const chaptersUrl = activeSource.apiBaseUrl + activeSource.endpoints.chapters;
-    const translationsUrl =
-      activeSource.apiBaseUrl + activeSource.endpoints.englishTranslationsList;
-
-    const [chaptersData, translationsData] = await Promise.all([
-      getJson(chaptersUrl),
-      getJson(translationsUrl)
-    ]);
-
-    chapters = chaptersData.chapters || [];
-    const translations = (translationsData.translations || []).filter(
-      (item) => item.language_name === "english"
-    );
-
-    populateChapters(chapters);
-    populateTranslations(translations);
-    renderHomeRandomCard();
-    renderSearchResults("");
+    applySelectedSurah();
     renderBookmarks();
 
-    setStatus("Configuration loaded. Use Read to load a surah.");
+    setStatus("Configuration loaded from local files. Select surah and ayah.");
   } catch (error) {
     setStatus(`Startup error: ${error.message}`);
   }
@@ -423,14 +402,7 @@ tabButtons.forEach((btn) => {
   });
 });
 
-loadBtn.addEventListener("click", async () => {
-  try {
-    await loadSelectedSurah();
-  } catch (error) {
-    setStatus(`Load error: ${error.message}`);
-  }
-});
-
+chapterSelect.addEventListener("change", applySelectedSurah);
 ayahSelect.addEventListener("change", onAyahChange);
 newRandomBtn.addEventListener("click", renderHomeRandomCard);
 searchInput.addEventListener("input", (event) => {
