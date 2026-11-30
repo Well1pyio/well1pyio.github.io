@@ -9,6 +9,8 @@ const versesEl = document.getElementById("verses");
 const pageInfoEl = document.getElementById("pageInfo");
 const prevPageBtn = document.getElementById("prevPageBtn");
 const nextPageBtn = document.getElementById("nextPageBtn");
+const prevPageSideBtn = document.getElementById("prevPageSideBtn");
+const nextPageSideBtn = document.getElementById("nextPageSideBtn");
 
 let surahs = [];
 let currentSurah = null;
@@ -94,7 +96,13 @@ function renderCurrentPage() {
   chapterPageSelect.value = String(safePage);
   prevPageBtn.disabled = safePage === 1;
   nextPageBtn.disabled = safePage === totalPages;
-  pageInfoEl.textContent = `Page ${safePage} of ${totalPages} (Ayat ${start + 1}-${end})`;
+  if (prevPageSideBtn) {
+    prevPageSideBtn.disabled = safePage === 1;
+  }
+  if (nextPageSideBtn) {
+    nextPageSideBtn.disabled = safePage === totalPages;
+  }
+  pageInfoEl.textContent = `Page ${safePage} of ${totalPages} | Ayat ${start + 1}-${end} | Total Ayat ${totalAyat}`;
 }
 
 function onSurahChange() {
@@ -183,6 +191,12 @@ surahSelect.addEventListener("change", onSurahChange);
 chapterPageSelect.addEventListener("change", onChapterPageChange);
 prevPageBtn.addEventListener("click", goToPreviousPage);
 nextPageBtn.addEventListener("click", goToNextPage);
+if (prevPageSideBtn) {
+  prevPageSideBtn.addEventListener("click", goToPreviousPage);
+}
+if (nextPageSideBtn) {
+  nextPageSideBtn.addEventListener("click", goToNextPage);
+}
 if (versesViewport) {
   versesViewport.addEventListener("touchstart", onTouchStart, { passive: true });
   versesViewport.addEventListener("touchend", onTouchEnd, { passive: true });

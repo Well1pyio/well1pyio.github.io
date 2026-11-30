@@ -46,13 +46,34 @@
         </div>
       </section>
 
-      <section id="versesViewport" class="verses-viewport">
-        <section id="verses" class="verses"></section>
+      <p id="pageInfo" class="page-info-top"></p>
+
+      <section class="reader-pane">
+        <button
+          id="prevPageSideBtn"
+          type="button"
+          class="side-page-btn side-page-btn-left"
+          aria-label="Previous page"
+        >
+          ←
+        </button>
+
+        <section id="versesViewport" class="verses-viewport">
+          <section id="verses" class="verses"></section>
+        </section>
+
+        <button
+          id="nextPageSideBtn"
+          type="button"
+          class="side-page-btn side-page-btn-right"
+          aria-label="Next page"
+        >
+          →
+        </button>
       </section>
 
       <section class="pagination">
         <button id="prevPageBtn" type="button" class="secondary-btn">Previous</button>
-        <p id="pageInfo" class="status"></p>
         <button id="nextPageBtn" type="button" class="secondary-btn">Next</button>
       </section>
     </main>
