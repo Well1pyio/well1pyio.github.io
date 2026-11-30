@@ -9,19 +9,20 @@
   <body>
     <main class="container">
       <header class="site-header">
-        <h1>Quraanly</h1>
-        <p class="subtitle">Read Quran with Arabic and English translation</p>
+        <div class="brand-row">
+          <button
+            id="menuToggle"
+            class="menu-toggle"
+            type="button"
+            aria-label="Open menu"
+            aria-expanded="false"
+            aria-controls="mainNav"
+          >
+            ☰
+          </button>
+          <h1>Quraanly</h1>
+        </div>
       </header>
-
-      <button
-        id="menuToggle"
-        class="menu-toggle"
-        type="button"
-        aria-expanded="false"
-        aria-controls="mainNav"
-      >
-        ☰ Menu
-      </button>
       <nav id="mainNav" class="site-nav" aria-label="Main navigation">
         <a class="site-link" href="index.html">Home</a>
         <a class="site-link" href="about-quraanly.html">About Quraanly</a>
@@ -33,9 +34,6 @@
         <a class="site-link" href="donations.html">Donations</a>
         <a class="site-link" href="contact-us.html">Contact Us</a>
       </nav>
-
-      <p id="status" class="status">Loading reader...</p>
-      <h2>Quran Reader</h2>
 
       <section class="controls">
         <div class="field">

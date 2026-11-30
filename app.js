@@ -17,6 +17,9 @@ let touchStartX = 0;
 let touchStartY = 0;
 
 function setStatus(message) {
+  if (!statusEl) {
+    return;
+  }
   statusEl.textContent = message;
 }
 
@@ -92,9 +95,6 @@ function renderCurrentPage() {
   prevPageBtn.disabled = safePage === 1;
   nextPageBtn.disabled = safePage === totalPages;
   pageInfoEl.textContent = `Page ${safePage} of ${totalPages} (Ayat ${start + 1}-${end})`;
-  setStatus(
-    `Surah ${currentSurah.chapter.id} loaded. Showing ${visibleAyat.length} ayat in scrollable page.`
-  );
 }
 
 function onSurahChange() {
