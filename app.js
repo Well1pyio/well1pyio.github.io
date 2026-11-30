@@ -14,11 +14,8 @@ const toggleTafsir = document.getElementById("toggleTafsir");
 const versesViewport = document.getElementById("versesViewport");
 const versesEl = document.getElementById("verses");
 const pageInfoEl = document.getElementById("pageInfo");
-const prevPageBtn = document.getElementById("prevPageBtn");
-const nextPageBtn = document.getElementById("nextPageBtn");
 const prevPageSideBtn = document.getElementById("prevPageSideBtn");
 const nextPageSideBtn = document.getElementById("nextPageSideBtn");
-const bookmarkPageBtn = document.getElementById("bookmarkPageBtn");
 const openListenBtn = document.getElementById("openListenBtn");
 const bookmarkItems = document.getElementById("bookmarkItems");
 const homeSummary = document.getElementById("homeSummary");
@@ -168,10 +165,37 @@ function populateResourceOptions(selectEl, resources, defaultIds) {
 function createVerseCard(verse) {
   const card = document.createElement("article");
   card.className = "verse";
+  const bookmarkId = `${currentSurah.id}:${verse.ayah}`;
+  const isMarked = bookmarks.some((item) => item.id === bookmarkId);
+  const bookmarkIcon = isMarked ? "bi-bookmark-fill" : "bi-bookmark";
   card.innerHTML = `
     <p class="verse-number">${currentSurah.id}:${verse.ayah}</p>
     <p class="arabic">${verse.arabic}</p>
+    <div class="ayah-actions">
+      <button
+        type="button"
+        class="ayah-bookmark-btn"
+        data-ayah-bookmark="${verse.ayah}"
+        aria-label="Bookmark ayah ${verse.ayah}"
+        title="Bookmark ayah ${verse.ayah}"
+      >
+        <i class="bi ${bookmarkIcon}" aria-hidden="true"></i>
+      </button>
+    </div>
   `;
+
+  const actionBtn = card.querySelector("[data-ayah-bookmark]");
+  if (actionBtn) {
+    actionBtn.addEventListener("click", () => {
+      toggleAyahBookmark(verse);
+      const icon = actionBtn.querySelector("i");
+      if (icon) {
+        const markedNow = bookmarks.some((item) => item.id === bookmarkId);
+        icon.className = `bi ${markedNow ? "bi-bookmark-fill" : "bi-bookmark"}`;
+      }
+    });
+  }
+
   return card;
 }
 
@@ -210,6 +234,7 @@ function loadBookmarks() {
     if (!Array.isArray(bookmarks)) {
       bookmarks = [];
     }
+    bookmarks = bookmarks.filter((item) => item && item.id && item.ayah);
   } catch {
     bookmarks = [];
   }
@@ -230,8 +255,8 @@ function renderBookmarks() {
     const item = document.createElement("article");
     item.className = "bookmark-item";
     item.innerHTML = `
-      <p class="verse-number">${bookmark.surahId}. ${bookmark.surahName} • Page ${bookmark.page}</p>
-      <p class="english">Ayat ${bookmark.startAyah}-${bookmark.endAyah} of ${bookmark.totalAyat}</p>
+      <p class="verse-number">${bookmark.surahId}:${bookmark.ayah} • ${bookmark.surahName}</p>
+      <p class="english">${bookmark.arabic || ""}</p>
     `;
 
     const openBtn = document.createElement("button");
@@ -241,7 +266,8 @@ function renderBookmarks() {
     openBtn.addEventListener("click", async () => {
       surahSelect.value = String(bookmark.surahId);
       await onSurahChange();
-      chapterPageSelect.value = String(bookmark.page);
+      const targetPage = Math.max(1, Math.ceil(Number(bookmark.ayah) / pageSize));
+      chapterPageSelect.value = String(targetPage);
       await onChapterPageChange();
       showFeature("read");
     });
@@ -251,29 +277,28 @@ function renderBookmarks() {
   });
 }
 
-function addCurrentPageBookmark() {
-  if (!currentSurah || !currentSurah.verses.length) {
+function toggleAyahBookmark(verse) {
+  if (!currentSurah || !verse) {
     return;
   }
-  const totalAyat = currentSurah.verses.length;
-  const { start, end } = getCurrentRange(totalAyat, currentPage);
+
   const bookmark = {
+    id: `${currentSurah.id}:${verse.ayah}`,
     surahId: currentSurah.id,
     surahName: currentSurah.nameSimple,
-    page: currentPage,
-    startAyah: start + 1,
-    endAyah: end,
-    totalAyat
+    ayah: verse.ayah,
+    arabic: verse.arabic
   };
 
-  const alreadyExists = bookmarks.some(
-    (item) => item.surahId === bookmark.surahId && item.page === bookmark.page
-  );
-  if (!alreadyExists) {
+  const existingIndex = bookmarks.findIndex((item) => item.id === bookmark.id);
+  if (existingIndex >= 0) {
+    bookmarks.splice(existingIndex, 1);
+  } else {
     bookmarks.unshift(bookmark);
-    saveBookmarks();
-    renderBookmarks();
   }
+
+  saveBookmarks();
+  renderBookmarks();
 }
 
 async function getArabicChapterVerses(chapterNumber) {
@@ -396,8 +421,6 @@ async function renderCurrentPage() {
   });
 
   chapterPageSelect.value = String(safePage);
-  prevPageBtn.disabled = safePage === 1;
-  nextPageBtn.disabled = safePage === totalPages;
   if (prevPageSideBtn) {
     prevPageSideBtn.disabled = safePage === 1;
   }
@@ -597,9 +620,6 @@ toggleTafsir.addEventListener("change", () => {
     versesEl.innerHTML = `<p>Render error: ${error.message}</p>`;
   });
 });
-prevPageBtn.addEventListener("click", goToPreviousPage);
-nextPageBtn.addEventListener("click", goToNextPage);
-bookmarkPageBtn.addEventListener("click", addCurrentPageBookmark);
 openListenBtn.addEventListener("click", openListenPage);
 
 if (prevPageSideBtn) {

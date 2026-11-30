@@ -16,11 +16,12 @@ Simple Quran web starter using **HTML + CSS + JS** with a light theme.
 - **Quran Reader page** includes:
   - Top app navigation with search: Home, Read Quran, Listen, Bookmarks, Profile
   - Surah selection and chapter page selection
-  - 10 ayat per page in a scrollable reader
-  - Previous/Next pagination controls + swipe support
+  - 10 ayat per page in a simple paginated reader
+  - Side Previous/Next controls + swipe support
   - Toggle translation on/off with multiple translation selection
   - Toggle tafsir on/off with multiple tafsir selection
   - Public icon set and Quran-style Arabic typography
+  - Per-ayah bookmark icon (no page-level bookmark button)
   - Touch swipe: right-to-left for next page, left-to-right for previous page
 - **Responsive UI**: optimized layout for mobile, tablet, and desktop.
 - **Device-friendly menu**: 3-line (hamburger) menu toggle across all pages.
